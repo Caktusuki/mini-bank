@@ -1,36 +1,94 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# VaultLite Bank — Mini Digital Bank App (Problem B)
 
-## Getting Started
+A full-stack **Mini Digital Bank App** built with **Next.js (App Router + TypeScript + Tailwind CSS)**, **Serverless Route Handlers**, and **Supabase (PostgreSQL + Storage)** — with an automatic **local JSON fallback** so everything runs out of the box locally without an AWS account.
 
-First, run the development server:
+> **Time Log:** _(Update honestly before submitting, e.g., "I took 4.5 hours.")_
+
+---
+
+## Features & All 5 Assignment Traps Handled
+
+| # | Trap / Requirement | How It Is Enforced (Frontend + Backend) |
+|---|---|---|
+| 1 | **No Duplicate** (`1 Account / Mobile`) | Normalized 10-digit mobile `UNIQUE` constraint in PostgreSQL (`supabase/schema.sql`) + explicit check in `POST /api/accounts` returning HTTP `409 Conflict`. |
+| 2 | **No Negative** (`Withdraw > Balance`) | `CHECK (balance >= 0)` in SQL + atomic `perform_bank_transaction` RPC + explicit check in `POST /api/transactions` returning `400 "Insufficient Funds"`. |
+| 3 | **Role Check** (`/admin` protection) | HMAC-signed `httpOnly` session cookie. Normal user visiting `/admin` sees **Access Denied**, and `/api/admin/overview` returns HTTP `403 "Access Denied"`. |
+| 4 | **Status Flow** (`No status jump`) | Strict state machine (`ACTIVE → FROZEN → CLOSED`, `FROZEN → ACTIVE`). Jumping `ACTIVE → CLOSED` directly or reopening `CLOSED` returns `400`. When `FROZEN`, deposits & withdrawals return `403 "Account is Frozen. Only view balance is allowed."` |
+| 5 | **Search + Pagination + Upload** | **220 seeded transactions** (**200** on demo customer, **10/page** pagination), search by TXN ID / holder / mobile / note, filter by type/status, and KYC ID Proof upload (**max 2 MB**, **PDF/JPG only** checked via MIME, extension, and file magic bytes). |
+
+---
+
+## Demo Credentials
+
+- **Customer Demo:** Mobile `9876543210` • Password `user123` (200 pre-seeded passbook transactions)
+- **Admin Demo:** Mobile `9999999999` • Password `admin123` (Access to `/admin` console)
+
+---
+
+## Pages & API Endpoints
+
+### Pages
+- `/login` — Sign in, register new user, or 1-click demo login
+- `/dashboard` — Balance card, Deposit / Withdraw actions, Search + Filter + 10/page Digital Passbook
+- `/account` — Create / Edit account, upload 2 MB PDF/JPG KYC ID proof, test duplicate mobile guard
+- `/admin` — Admin console (Account Freeze/Unfreeze/Close + global transactions audit; shows **Access Denied** to normal users)
+
+### APIs
+- `POST /api/auth/login`, `POST /api/auth/register`, `POST /api/auth/logout`, `GET /api/auth/me`
+- `GET /api/accounts`, `POST /api/accounts`, `GET /api/accounts/[id]`, `PATCH /api/accounts/[id]`, `DELETE /api/accounts/[id]`
+- `GET /api/transactions`, `POST /api/transactions`
+- `POST /api/upload`
+- `GET /api/admin/overview`
+- `GET /api/health`
+
+---
+
+## Run Locally (Zero Cloud Setup Required)
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+```
+Open `http://localhost:3000`. Without Supabase env vars, the app automatically seeds `data/bank-db.json` with 12 accounts and 220 transactions and stores uploaded KYC proofs in `public/uploads/`.
+
+### Production build check
+
+```bash
+npm run build
+npm run start
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+---
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## AWS Limitation (Honest Note)
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+The assignment mentions AWS services. **AWS was not used** because an AWS account was unavailable during development. Instead, the project uses:
 
-## Learn More
+- **Supabase (PostgreSQL + Storage)** as the cloud database/file-storage alternative (free tier), with SQL constraints/RPC in `supabase/schema.sql`.
+- **Automatic local JSON fallback** (`data/bank-db.json`) when Supabase env vars are not set, so the app runs with zero cloud setup.
+- **Vercel** for public deployment (free tier).
 
-To learn more about Next.js, take a look at the following resources:
+No AWS integration is faked or claimed.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+---
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Deploy Publicly (Vercel + Supabase — Free Tier, No AWS)
 
-## Deploy on Vercel
+Because the assignment rejects `localhost` / private URLs, deploy for free (no AWS or credit card needed) using **Supabase** + **Vercel**:
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+1. **Create a Supabase Project** at [supabase.com](https://supabase.com):
+   - Open **SQL Editor** → paste and run [`supabase/schema.sql`](./supabase/schema.sql).
+   - This creates `users`, `accounts`, `transactions`, the atomic `perform_bank_transaction` function, and the `id-proofs` storage bucket (2 MB limit, PDF/JPG).
+   - Go to **Project Settings → API** and copy:
+     - `Project URL` → `NEXT_PUBLIC_SUPABASE_URL`
+     - `service_role` secret key → `SUPABASE_SERVICE_ROLE_KEY`
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+2. **Push to GitHub** (at least 10 meaningful commits).
+
+3. **Deploy on Vercel** at [vercel.com](https://vercel.com):
+   - Import your GitHub repository.
+   - Add Environment Variables:
+     - `NEXT_PUBLIC_SUPABASE_URL`
+     - `SUPABASE_SERVICE_ROLE_KEY`
+     - `AUTH_SECRET` (any long random string)
+   - Click **Deploy**. On first API call, the app automatically seeds the 12 demo accounts and 220 transactions into Supabase!

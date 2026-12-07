@@ -5,7 +5,10 @@ import { createClient } from "@supabase/supabase-js";
 import { DomainError, isSupabaseConfigured } from "./db";
 import { ALLOWED_UPLOAD_MIME_TYPES, MAX_UPLOAD_BYTES } from "./types";
 
-const LOCAL_UPLOAD_DIR = path.join(process.cwd(), "public", "uploads");
+const IS_READONLY_FS = Boolean(process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME);
+const LOCAL_UPLOAD_DIR = IS_READONLY_FS
+  ? path.join("/tmp", "vaultlite-uploads")
+  : path.join(process.cwd(), "public", "uploads");
 
 function hasValidMagicBytes(buf: Buffer, mimeType: string): boolean {
   if (buf.length < 4) return false;

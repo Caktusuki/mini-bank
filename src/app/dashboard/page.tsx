@@ -24,6 +24,7 @@ import { StatCard } from "@/components/StatCard";
 import { Pagination } from "@/components/Pagination";
 import { StatusBadge } from "@/components/StatusBadge";
 import { formatCurrency, formatDateTime } from "@/lib/format";
+import { apiJson, apiFetch } from "@/lib/api-client";
 import type {
   BankAccount,
   BankTransaction,
@@ -65,20 +66,20 @@ export default function DashboardPage() {
       search,
       type: typeFilter,
     });
-    const res = await fetch(`/api/transactions?${qs.toString()}`);
-    if (res.ok) {
-      const data = await res.json();
+    try {
+      const data = await apiJson(`/api/transactions?${qs.toString()}`);
       setTransactions(data.transactions || []);
       setTotalTxns(data.total || 0);
       setTotalPages(data.totalPages || 1);
+    } catch {
+      // handleApiError already surfaced; keep loading false
     }
     setLoadingTxns(false);
   }, [page, search, typeFilter]);
 
   useEffect(() => {
     let active = true;
-    fetch("/api/auth/me")
-      .then((res) => res.json())
+    apiJson("/api/auth/me")
       .then((data) => {
         if (!active) return;
         if (!data.user) {
@@ -87,16 +88,18 @@ export default function DashboardPage() {
         }
         setUser(data.user);
         setAccount(data.account);
-        setBackendMode(data.mode || "local-json");
+        setBackendMode(data.mode || "azure-blob");
         setLoadingAuth(false);
         if (data.user.role === "admin") {
-          fetch("/api/admin/overview")
-            .then((res) => (res.ok ? res.json() : null))
+          apiJson("/api/admin/overview")
             .then((overview) => {
               if (active && overview?.stats) setAdminStats(overview.stats);
             })
             .catch(() => {});
         }
+      })
+      .catch(() => {
+        setLoadingAuth(false);
       });
     return () => {
       active = false;
@@ -112,15 +115,19 @@ export default function DashboardPage() {
       search,
       type: typeFilter,
     });
-    fetch(`/api/transactions?${qs.toString()}`)
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
+    (async () => {
+      try {
+        const data = await apiJson(`/api/transactions?${qs.toString()}`);
         if (!active || !data) return;
         setTransactions(data.transactions || []);
         setTotalTxns(data.total || 0);
         setTotalPages(data.totalPages || 1);
         setLoadingTxns(false);
-      });
+      } catch {
+        if (!active) return;
+        setLoadingTxns(false);
+      }
+    })();
     return () => {
       active = false;
     };
@@ -148,9 +155,8 @@ export default function DashboardPage() {
 
     setSubmitting(true);
     try {
-      const res = await fetch("/api/transactions", {
+      const result = await apiFetch("/api/transactions", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           accountId: account.id,
           type,
@@ -158,8 +164,8 @@ export default function DashboardPage() {
           note,
         }),
       });
-      const data = await res.json();
-      if (!res.ok) {
+      const data = await result.json();
+      if (!result.ok) {
         setTxnError(data.error || "Transaction failed.");
         return;
       }

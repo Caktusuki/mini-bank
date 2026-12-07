@@ -14,6 +14,7 @@ import {
 import { AppShell, PageHeader } from "@/components/AppShell";
 import { StatusBadge } from "@/components/StatusBadge";
 import { formatCurrency } from "@/lib/format";
+import { apiJson, apiFetch, apiFormData } from "@/lib/api-client";
 import {
   MAX_UPLOAD_BYTES,
   type BankAccount,
@@ -52,8 +53,7 @@ export default function AccountPage() {
 
   useEffect(() => {
     let active = true;
-    fetch("/api/auth/me")
-      .then((res) => res.json())
+    apiJson("/api/auth/me")
       .then((data) => {
         if (!active) return;
         if (!data.user) {
@@ -62,7 +62,7 @@ export default function AccountPage() {
         }
         setUser(data.user);
         setAccount(data.account);
-        setBackendMode(data.mode || "local-json");
+        setBackendMode(data.mode || "azure-blob");
         if (data.account) {
           setHolderName(data.account.holderName);
           setMobile(data.account.mobile);
@@ -108,10 +108,7 @@ export default function AccountPage() {
     try {
       const formData = new FormData();
       formData.append("file", file);
-      const res = await fetch("/api/upload", {
-        method: "POST",
-        body: formData,
-      });
+      const res = await apiFormData("/api/upload", formData);
       const data = await res.json();
       if (!res.ok) {
         setError(data.error || "Upload failed.");
@@ -123,9 +120,8 @@ export default function AccountPage() {
 
       // If account already exists, immediately save the uploaded KYC URL to the account
       if (account) {
-        const patchRes = await fetch(`/api/accounts/${account.id}`, {
+        const patchRes = await apiFetch(`/api/accounts/${account.id}`, {
           method: "PATCH",
-          headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             idProofUrl: data.url,
             idProofName: data.fileName,
@@ -152,9 +148,8 @@ export default function AccountPage() {
     setSaving(true);
     try {
       if (!account) {
-        const res = await fetch("/api/accounts", {
+        const res = await apiFetch("/api/accounts", {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             holderName,
             mobile,
@@ -174,9 +169,8 @@ export default function AccountPage() {
           `Bank account ${data.account.accountNumber} created successfully!`
         );
       } else {
-        const res = await fetch(`/api/accounts/${account.id}`, {
+        const res = await apiFetch(`/api/accounts/${account.id}`, {
           method: "PATCH",
-          headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             holderName,
             idProofUrl,
@@ -201,7 +195,7 @@ export default function AccountPage() {
     if (!account) return;
     setError("");
     setSuccess("");
-    const res = await fetch(`/api/accounts/${account.id}`, {
+    const res = await apiFetch(`/api/accounts/${account.id}`, {
       method: "DELETE",
     });
     const data = await res.json();
@@ -216,9 +210,8 @@ export default function AccountPage() {
   async function handleDuplicateTest(e: FormEvent) {
     e.preventDefault();
     setDupResult(null);
-    const res = await fetch("/api/accounts", {
+    const res = await apiFetch("/api/accounts", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         holderName: dupHolder,
         mobile: dupMobile,

@@ -13,23 +13,23 @@
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
   /* Brand palette (teal) modeled on the reference dashboard design */
-  --color-brand-50: #eef8fc;
-  --color-brand-100: #d9eff8;
-  --color-brand-200: #b3dfef;
-  --color-brand-300: #7fc7e1;
-  --color-brand-400: #45abcf;
-  --color-brand-500: #2c95bb;
-  --color-brand-600: #2c8db8;
-  --color-brand-700: #23749a;
-  --color-brand-800: #215f7e;
-  --color-brand-900: #204f68;
-  --color-brand-950: #143345;
+  --color-brand-50: #e8f7f5;
+  --color-brand-100: #c9efe9;
+  --color-brand-200: #97e0d7;
+  --color-brand-300: #5ccdc0;
+  --color-brand-400: #2fb4a5;
+  --color-brand-500: #159c8e;
+  --color-brand-600: #0f8578;
+  --color-brand-700: #0e6d63;
+  --color-brand-800: #105851;
+  --color-brand-900: #114842;
+  --color-brand-950: #082b27;
 
   /* Neutral canvas + hairline borders from the reference design */
-  --color-canvas: #f7f8fa;
-  --color-line: #e7eaee;
-  --color-ink: #161a1f;
-  --color-muted: #667085;
+  --color-canvas: #f5f7f4;
+  --color-line: #e5e9e2;
+  --color-ink: #18201b;
+  --color-muted: #68766d;
 }
 
 body {

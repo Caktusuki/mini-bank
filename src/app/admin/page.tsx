@@ -3,14 +3,19 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import {
+  ArrowLeftRight,
   Ban,
   CheckCircle2,
   Lock,
   Search,
   ShieldAlert,
+  ShieldCheck,
   Unlock,
+  Users,
+  Wallet,
 } from "lucide-react";
-import { AppShell, PageHeader } from "@/components/AppShell";
+import { AppShell, GreetingHeader, todayLabel } from "@/components/AppShell";
+import { StatCard } from "@/components/StatCard";
 import { Pagination } from "@/components/Pagination";
 import { StatusBadge } from "@/components/StatusBadge";
 import { formatCurrency, formatDateTime } from "@/lib/format";
@@ -197,53 +202,64 @@ export default function AdminPage() {
 
   return (
     <AppShell user={user} backendMode={backendMode}>
-      <PageHeader
-        title="Admin Console"
-        subtitle="Freeze, unfreeze or close accounts and audit transactions across all customers."
+      <GreetingHeader
+        name={user?.name ?? "Admin"}
+        role="admin"
+        subtitle={`Here's what's happening across VaultLite today, ${todayLabel()}.`}
+        dateLabel={`As of ${todayLabel()}`}
+        actions={
+          <Link
+            href="/dashboard"
+            className="inline-flex items-center gap-2 h-9 px-3.5 rounded-lg bg-[#12222f] text-white text-[12.5px] font-semibold hover:bg-[#1b3243]"
+          >
+            Go to Overview
+          </Link>
+        }
       />
 
       <div className="space-y-6">
 
         {/* KPI Cards */}
         {stats && (
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            <div className="bg-white rounded-xl border border-line p-4">
-              <p className="text-xs text-muted font-medium">Total Accounts</p>
-              <p className="text-2xl font-bold text-ink mt-1">
-                {stats.totalAccounts}
-              </p>
-              <p className="text-[11px] text-muted mt-1">
-                {stats.activeAccounts} Active • {stats.frozenAccounts} Frozen •{" "}
-                {stats.closedAccounts} Closed
-              </p>
-            </div>
-            <div className="bg-white rounded-xl border border-line p-4">
-              <p className="text-xs text-muted font-medium">
-                Total Bank Balance
-              </p>
-              <p className="text-2xl font-bold text-brand-700 mt-1">
-                {formatCurrency(stats.totalBalanceHeld)}
-              </p>
-            </div>
-            <div className="bg-white rounded-xl border border-line p-4">
-              <p className="text-xs text-muted font-medium">
-                Total Passbook Records
-              </p>
-              <p className="text-2xl font-bold text-ink mt-1">
-                {stats.totalTransactions}
-              </p>
-            </div>
-            <div className="bg-white rounded-xl border border-line p-4">
-              <p className="text-xs text-muted font-medium">Status Rule</p>
-              <p className="text-xs font-semibold text-ink mt-1.5">
-                ACTIVE → FROZEN → CLOSED
-              </p>
-              <p className="text-[11px] text-muted mt-1">
-                Jumping ACTIVE → CLOSED is blocked
-              </p>
-            </div>
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+            <StatCard
+              icon={Users}
+              tint="teal"
+              label={`${stats.activeAccounts} active · ${stats.closedAccounts} closed`}
+              value={stats.totalAccounts}
+            />
+            <StatCard
+              icon={ShieldCheck}
+              tint="violet"
+              label="Active customer accounts"
+              value={stats.activeAccounts}
+            />
+            <StatCard
+              icon={Lock}
+              tint="amber"
+              label="Frozen accounts"
+              value={stats.frozenAccounts}
+              chip={stats.frozenAccounts > 0 ? "Action needed" : undefined}
+            />
+            <StatCard
+              icon={Wallet}
+              tint="rose"
+              label="Total balance held"
+              value={formatCurrency(stats.totalBalanceHeld)}
+            />
           </div>
         )}
+
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 rounded-lg border border-line bg-white px-4 py-2.5 text-[11.5px] text-muted">
+          <span className="inline-flex items-center gap-1.5">
+            <ArrowLeftRight className="w-3.5 h-3.5 text-brand-600" />
+            {stats?.totalTransactions ?? "—"} passbook records
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <ShieldCheck className="w-3.5 h-3.5 text-brand-600" />
+            Status flow: ACTIVE → FROZEN → CLOSED (no jumps)
+          </span>
+        </div>
 
         {actionError && (
           <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-sm font-medium">

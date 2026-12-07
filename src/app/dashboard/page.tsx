@@ -6,14 +6,21 @@ import { useRouter } from "next/navigation";
 import {
   AlertTriangle,
   ArrowDownLeft,
+  ArrowLeftRight,
   ArrowUpRight,
   CheckCircle2,
   CreditCard,
+  FileText,
+  Lock,
   PlusCircle,
   Search,
+  ShieldCheck,
+  Users,
   Wallet,
 } from "lucide-react";
-import { AppShell, PageHeader } from "@/components/AppShell";
+import { AppShell, GreetingHeader, todayLabel } from "@/components/AppShell";
+import { BankCardPreview } from "@/components/BankCardPreview";
+import { StatCard } from "@/components/StatCard";
 import { Pagination } from "@/components/Pagination";
 import { StatusBadge } from "@/components/StatusBadge";
 import { formatCurrency, formatDateTime } from "@/lib/format";
@@ -38,6 +45,12 @@ export default function DashboardPage() {
   const [search, setSearch] = useState("");
   const [typeFilter, setTypeFilter] = useState<TransactionType | "ALL">("ALL");
   const [loadingTxns, setLoadingTxns] = useState(false);
+  const [adminStats, setAdminStats] = useState<{
+    totalDepositsVolume: number;
+    activeAccounts: number;
+    frozenAccounts: number;
+    totalTransactions: number;
+  } | null>(null);
 
   const [amount, setAmount] = useState("");
   const [note, setNote] = useState("");
@@ -76,6 +89,14 @@ export default function DashboardPage() {
         setAccount(data.account);
         setBackendMode(data.mode || "local-json");
         setLoadingAuth(false);
+        if (data.user.role === "admin") {
+          fetch("/api/admin/overview")
+            .then((res) => (res.ok ? res.json() : null))
+            .then((overview) => {
+              if (active && overview?.stats) setAdminStats(overview.stats);
+            })
+            .catch(() => {});
+        }
       });
     return () => {
       active = false;
@@ -181,58 +202,146 @@ export default function DashboardPage() {
 
   return (
     <AppShell user={user} backendMode={backendMode}>
-      <PageHeader
-        title="Overview"
-        subtitle={`Welcome back${user ? `, ${user.name}` : ""} · your balance and recent activity`}
+      <GreetingHeader
+        name={user?.name ?? "there"}
+        role={user?.role === "admin" ? "admin" : "user"}
+        subtitle={
+          user?.role === "admin"
+            ? `Here's what's happening across VaultLite today, ${todayLabel()}.`
+            : `Here's what's happening with your account today, ${todayLabel()}.`
+        }
+        dateLabel={`As of ${todayLabel()}`}
         actions={
-          account ? (
+          user?.role === "admin" ? (
+            <Link
+              href="/admin"
+              className="inline-flex items-center gap-2 h-9 px-3.5 rounded-lg bg-[#12222f] text-white text-[12.5px] font-semibold hover:bg-[#1b3243]"
+            >
+              Go to Admin Panel
+            </Link>
+          ) : account ? (
             <Link
               href="/transactions"
-              className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg border border-line bg-white text-[12.5px] font-semibold text-[#3f4954] hover:bg-[#f6f8fa]"
+              className="inline-flex items-center gap-2 h-9 px-3.5 rounded-lg bg-[#12222f] text-white text-[12.5px] font-semibold hover:bg-[#1b3243]"
             >
-              View transaction history
+              View transactions
             </Link>
-          ) : undefined
+          ) : (
+            <Link
+              href="/account"
+              className="inline-flex items-center gap-2 h-9 px-3.5 rounded-lg bg-[#12222f] text-white text-[12.5px] font-semibold hover:bg-[#1b3243]"
+            >
+              Open an account
+            </Link>
+          )
         }
       />
 
-      <div className="space-y-6">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        {user?.role === "admin" ? (
+          <>
+            <StatCard
+              icon={Wallet}
+              tint="teal"
+              label="Total deposits across accounts"
+              value={formatCurrency(adminStats?.totalDepositsVolume ?? 0)}
+            />
+            <StatCard
+              icon={Users}
+              tint="violet"
+              label="Active customer accounts"
+              value={adminStats?.activeAccounts ?? "—"}
+            />
+            <StatCard
+              icon={Lock}
+              tint="amber"
+              label="Frozen accounts"
+              value={adminStats?.frozenAccounts ?? "—"}
+              chip={
+                adminStats && adminStats.frozenAccounts > 0
+                  ? "Action needed"
+                  : undefined
+              }
+            />
+            <StatCard
+              icon={ArrowLeftRight}
+              tint="rose"
+              label="Passbook records"
+              value={adminStats?.totalTransactions ?? "—"}
+            />
+          </>
+        ) : (
+          <>
+            <StatCard
+              icon={Wallet}
+              tint="teal"
+              label="Available balance"
+              value={formatCurrency(account?.balance ?? 0)}
+            />
+            <StatCard
+              icon={ArrowLeftRight}
+              tint="violet"
+              label="Passbook records"
+              value={totalTxns}
+            />
+            <StatCard
+              icon={ShieldCheck}
+              tint="teal"
+              label="Account status"
+              value={account?.status ?? "Not opened"}
+              chip={account?.status === "ACTIVE" ? "Active" : undefined}
+            />
+            <StatCard
+              icon={FileText}
+              tint="amber"
+              label="KYC ID proof"
+              value={account?.idProofUrl ? "Uploaded" : "Pending"}
+              chip={account?.idProofUrl ? undefined : "Action needed"}
+            />
+          </>
+        )}
+      </div>
+
+      <div className="space-y-6 mt-6">
         {!account ? (
-          <div className="bg-white rounded-xl border border-line p-8 text-center space-y-4 shadow-sm">
-            <div className="w-12 h-12 mx-auto rounded-xl bg-brand-100 text-brand-700 flex items-center justify-center">
-              <Wallet className="w-6 h-6" />
-            </div>
-            <h1 className="text-xl font-bold text-ink">
-              No Bank Account Found Yet
-            </h1>
-            <p className="text-sm text-muted max-w-md mx-auto">
-              {user?.role === "admin"
-                ? "You are signed in as Admin. Visit the Admin Panel to manage all customer accounts and transactions, or open a personal account."
-                : "Open your digital bank account with your mobile number and KYC ID proof to start depositing and tracking your passbook."}
-            </p>
-            <div className="flex flex-wrap justify-center gap-3">
-              <Link
-                href="/account"
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-brand-600 text-white text-sm font-semibold hover:bg-brand-700"
-              >
-                <PlusCircle className="w-4 h-4" />
-                Open Bank Account
-              </Link>
-              {user?.role === "admin" && (
+          <div className="grid grid-cols-1 lg:grid-cols-[1fr_320px] gap-4">
+            <div className="bg-white rounded-xl border border-line p-6 sm:p-7 flex flex-col justify-between gap-8">
+              <div>
+                <span className="w-11 h-11 rounded-xl bg-[#e5f6f2] text-[#0f766e] flex items-center justify-center">
+                  <Wallet className="w-5 h-5" />
+                </span>
+                <h2 className="mt-4 text-[17px] font-semibold text-ink">
+                  No personal bank account yet
+                </h2>
+                <p className="mt-1.5 max-w-lg text-[12.5px] leading-relaxed text-muted">
+                  {user?.role === "admin"
+                    ? "You're signed in as Admin, so there's nothing to manage here personally. Head to the Admin Console to oversee every customer account and transaction, or open a personal account of your own."
+                    : "Open your digital bank account with your mobile number and KYC ID proof to start depositing and tracking your passbook."}
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-2">
                 <Link
-                  href="/admin"
-                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-line bg-white text-[#3f4954] text-sm font-semibold hover:bg-[#f6f8fa]"
+                  href="/account"
+                  className="inline-flex items-center gap-2 h-10 px-4 rounded-lg bg-[#0f766e] text-white text-[12.5px] font-semibold hover:bg-[#115e59]"
                 >
-                  Go to Admin Panel
+                  <PlusCircle className="w-4 h-4" />
+                  Open Bank Account
                 </Link>
-              )}
+                <Link
+                  href={user?.role === "admin" ? "/admin" : "/transactions"}
+                  className="inline-flex items-center gap-2 h-10 px-4 rounded-lg border border-line bg-white text-[#3f4954] text-[12.5px] font-semibold hover:bg-[#f6f8fa]"
+                >
+                  {user?.role === "admin" ? "Go to Admin Panel" : "View transactions"}
+                </Link>
+              </div>
             </div>
+            <BankCardPreview holder={null} accountNumber={null} />
           </div>
         ) : (
           <>
             {/* Top summary + Deposit/Withdraw */}
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-              <section className="lg:col-span-5 bg-white border border-line rounded-xl p-6 shadow-sm flex flex-col justify-between gap-5">
+              <section className="lg:col-span-8 bg-white border border-line rounded-xl p-6 shadow-sm flex flex-col justify-between gap-5">
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <p className="text-[11px] uppercase tracking-wider text-muted font-semibold">
@@ -291,7 +400,15 @@ export default function DashboardPage() {
                 </div>
               </section>
 
-              <section className="lg:col-span-7 bg-white rounded-xl border border-line p-6 shadow-sm space-y-4">
+              <div className="lg:col-span-4">
+                <BankCardPreview
+                  holder={account.holderName}
+                  accountNumber={account.accountNumber}
+                />
+              </div>
+            </div>
+
+            <section className="bg-white rounded-xl border border-line p-6 shadow-sm space-y-4">
                 <div className="flex items-center justify-between gap-2">
                   <div>
                     <h2 className="text-[15px] font-semibold text-ink">
@@ -403,8 +520,7 @@ export default function DashboardPage() {
                   <strong>&quot;Insufficient Funds&quot;</strong> negative-balance
                   guard.
                 </p>
-              </section>
-            </div>
+            </section>
 
             {/* Passbook Table */}
             <section className="bg-white rounded-xl border border-line p-5 sm:p-6 shadow-sm space-y-4">

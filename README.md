@@ -34,7 +34,7 @@ A full-stack **Mini Digital Bank App** built with **Next.js (App Router + TypeSc
 - `/account` — Create / Edit account, upload 2 MB PDF/JPG KYC ID proof, test duplicate mobile guard
 - `/admin` — Admin console (Account Freeze/Unfreeze/Close + global transactions audit; shows **Access Denied** to normal users)
 
-All authenticated pages use a shared responsive sidebar shell (`src/components/AppShell.tsx`, `src/components/Sidebar.tsx`): fixed sidebar on desktop, drawer navigation on mobile. Styling uses a white/teal design system defined in `src/app/globals.css`.
+All authenticated pages use a shared responsive sidebar shell (`src/components/AppShell.tsx`, `src/components/Sidebar.tsx`): a fixed dark-navy sidebar on desktop and a slide-over drawer on mobile. The content area uses a light canvas with white cards and teal accents, defined in `src/app/globals.css`.
 
 ### APIs
 - `POST /api/auth/login`, `POST /api/auth/register`, `POST /api/auth/logout`, `GET /api/auth/me`

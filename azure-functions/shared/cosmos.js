@@ -38,31 +38,21 @@ async function getDatabase() {
 async function getContainers() {
   if (!containers) {
     const db = await getDatabase();
-    const throughput = 400;
 
-    const { container: users } = await db.containers.createIfNotExists(
-      {
-        id: "users",
-        partitionKey: { paths: ["/mobile"], kind: "Hash" },
-      },
-      { offerThroughput: throughput }
-    );
+    const { container: users } = await db.containers.createIfNotExists({
+      id: "users",
+      partitionKey: { paths: ["/mobile"], kind: "Hash" },
+    });
 
-    const { container: accounts } = await db.containers.createIfNotExists(
-      {
-        id: "accounts",
-        partitionKey: { paths: ["/mobile"], kind: "Hash" },
-      },
-      { offerThroughput: throughput }
-    );
+    const { container: accounts } = await db.containers.createIfNotExists({
+      id: "accounts",
+      partitionKey: { paths: ["/mobile"], kind: "Hash" },
+    });
 
-    const { container: transactions } = await db.containers.createIfNotExists(
-      {
-        id: "transactions",
-        partitionKey: { paths: ["/accountId"], kind: "Hash" },
-      },
-      { offerThroughput: throughput }
-    );
+    const { container: transactions } = await db.containers.createIfNotExists({
+      id: "transactions",
+      partitionKey: { paths: ["/accountId"], kind: "Hash" },
+    });
 
     containers = { users, accounts, transactions };
   }

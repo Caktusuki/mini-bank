@@ -1,7 +1,8 @@
 "use strict";
 
-import { extractBearerToken, verifyJwt } from "../shared/auth.js";
 import {
+  extractBearerToken,
+  verifyJwt,
   validateStatusTransition,
 } from "../shared/auth.js";
 import {
@@ -9,8 +10,7 @@ import {
   replaceAccount,
   deleteAccount,
 } from "../shared/cosmos.js";
-import { handleApiError } from "../shared/errors.js";
-import { DomainError } from "../shared/errors.js";
+import { DomainError, handleApiError } from "../shared/errors.js";
 
 async function requireUser(req) {
   const token = extractBearerToken(req.headers);
@@ -23,7 +23,7 @@ async function requireUser(req) {
 export async function accountsDetail(req) {
   try {
     const user = await requireUser(req);
-    const { id } = req.routeParams || {};
+    const id = req.params?.id;
     const method = req.method.toUpperCase();
 
     if (method === "GET") {
@@ -34,7 +34,7 @@ export async function accountsDetail(req) {
       if (user.role !== "admin" && account.userId !== user.id) {
         throw new DomainError("Access Denied", 403);
       }
-      return { status: 200, json: { account } };
+      return { status: 200, jsonBody: { account } };
     }
 
     if (method === "PATCH") {
@@ -43,7 +43,10 @@ export async function accountsDetail(req) {
         throw new DomainError("Account not found.", 404);
       }
       if (user.role !== "admin" && existing.userId !== user.id) {
-        throw new DomainError("Access Denied: You can only edit your own account.", 403);
+        throw new DomainError(
+          "Access Denied: You can only edit your own account.",
+          403
+        );
       }
 
       const body = await req.json();
@@ -51,7 +54,10 @@ export async function accountsDetail(req) {
 
       if (body.status !== undefined) {
         if (user.role !== "admin") {
-          throw new DomainError("Access Denied: Only Admin can change account status.", 403);
+          throw new DomainError(
+            "Access Denied: Only Admin can change account status.",
+            403
+          );
         }
         const transition = validateStatusTransition(existing.status, body.status);
         if (!transition.ok) {
@@ -61,33 +67,41 @@ export async function accountsDetail(req) {
       }
 
       const nextHolderName =
-        body.holderName !== undefined ? body.holderName.trim() : existing.holder_name;
+        body.holderName !== undefined
+          ? body.holderName.trim()
+          : existing.holderName;
       if (nextHolderName.length < 2) {
-        throw new DomainError("Account holder name must be at least 2 characters.", 400);
+        throw new DomainError(
+          "Account holder name must be at least 2 characters.",
+          400
+        );
       }
 
       const now = new Date().toISOString();
       const updated = {
         ...existing,
-        holder_name: nextHolderName,
+        holderName: nextHolderName,
         status: nextStatus,
-        id_proof_url:
-          body.idProofUrl !== undefined ? body.idProofUrl : existing.id_proof_url,
-        id_proof_name:
-          body.idProofName !== undefined ? body.idProofName : existing.id_proof_name,
-        id_proof_type:
-          body.idProofType !== undefined ? body.idProofType : existing.id_proof_type,
-        updated_at: now,
+        idProofUrl:
+          body.idProofUrl !== undefined ? body.idProofUrl : existing.idProofUrl,
+        idProofName:
+          body.idProofName !== undefined
+            ? body.idProofName
+            : existing.idProofName,
+        idProofType:
+          body.idProofType !== undefined
+            ? body.idProofType
+            : existing.idProofType,
+        updatedAt: now,
       };
 
-      // ETag optimistic concurrency
       const replaced = await replaceAccount(
         existing.id,
         existing.mobile,
         updated,
         existing._etag
       );
-      return { status: 200, json: { account: replaced } };
+      return { status: 200, jsonBody: { account: replaced } };
     }
 
     if (method === "DELETE") {
@@ -106,10 +120,10 @@ export async function accountsDetail(req) {
       }
 
       await deleteAccount(existing.id, existing.mobile);
-      return { status: 200, json: { ok: true } };
+      return { status: 200, jsonBody: { ok: true } };
     }
 
-    return { status: 405, json: { error: "Method not allowed." } };
+    return { status: 405, jsonBody: { error: "Method not allowed." } };
   } catch (err) {
     return handleApiError(err);
   }

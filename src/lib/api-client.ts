@@ -13,10 +13,12 @@
  * `Authorization: Bearer <token>`.
  */
 
-const API_BASE_URL =
+const RAW_API_BASE_URL =
   typeof process !== "undefined" && process.env.NEXT_PUBLIC_API_BASE_URL
-    ? process.env.NEXT_PUBLIC_API_BASE_URL
+    ? process.env.NEXT_PUBLIC_API_BASE_URL.replace(/\/+$/, "")
     : "";
+
+const API_BASE_URL = RAW_API_BASE_URL.replace(/\/api$/, "");
 
 const TOKEN_KEY = "vaultlite_jwt";
 

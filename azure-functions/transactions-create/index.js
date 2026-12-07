@@ -1,12 +1,8 @@
 "use strict";
 
 import { extractBearerToken, verifyJwt } from "../shared/auth.js";
-import {
-  getAccountByUserId,
-  performTransaction,
-} from "../shared/cosmos.js";
-import { handleApiError } from "../shared/errors.js";
-import { DomainError } from "../shared/errors.js";
+import { getAccountByUserId, performTransaction } from "../shared/cosmos.js";
+import { DomainError, handleApiError } from "../shared/errors.js";
 
 async function requireUser(req) {
   const token = extractBearerToken(req.headers);
@@ -26,7 +22,10 @@ export async function transactionsCreate(req) {
     const accountId = body.accountId;
 
     if (type !== "DEPOSIT" && type !== "WITHDRAW") {
-      throw new DomainError("Transaction type must be DEPOSIT or WITHDRAW.", 400);
+      throw new DomainError(
+        "Transaction type must be DEPOSIT or WITHDRAW.",
+        400
+      );
     }
 
     let scopedAccountId = accountId;
@@ -50,7 +49,7 @@ export async function transactionsCreate(req) {
       actorUserId: user.id,
     });
 
-    return { status: 201, json: result };
+    return { status: 201, jsonBody: result };
   } catch (err) {
     return handleApiError(err);
   }

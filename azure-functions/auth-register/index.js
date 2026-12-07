@@ -1,7 +1,7 @@
 "use strict";
 
 import { createUser } from "../shared/cosmos.js";
-import { hashPassword, signJwt } from "../shared/auth.js";
+import { signJwt, hashPassword } from "../shared/auth.js";
 import { handleApiError } from "../shared/errors.js";
 
 export async function authRegister(req) {
@@ -12,10 +12,16 @@ export async function authRegister(req) {
     const password = body.password || "";
 
     if (name.length < 2) {
-      return { status: 400, json: { error: "Full name must be at least 2 characters." } };
+      return {
+        status: 400,
+        jsonBody: { error: "Full name must be at least 2 characters." },
+      };
     }
     if (password.length < 6) {
-      return { status: 400, json: { error: "Password must be at least 6 characters." } };
+      return {
+        status: 400,
+        jsonBody: { error: "Password must be at least 6 characters." },
+      };
     }
 
     const created = await createUser({
@@ -32,7 +38,7 @@ export async function authRegister(req) {
     };
     const token = signJwt(sessionUser);
 
-    return { status: 201, json: { user: sessionUser, token } };
+    return { status: 201, jsonBody: { user: sessionUser, token } };
   } catch (err) {
     return handleApiError(err);
   }

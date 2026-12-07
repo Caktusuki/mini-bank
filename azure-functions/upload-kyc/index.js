@@ -2,8 +2,7 @@
 
 import { extractBearerToken, verifyJwt } from "../shared/auth.js";
 import { saveIdProofFile } from "../shared/storage.js";
-import { handleApiError } from "../shared/errors.js";
-import { DomainError } from "../shared/errors.js";
+import { DomainError, handleApiError } from "../shared/errors.js";
 
 async function requireUser(req) {
   const token = extractBearerToken(req.headers);
@@ -19,17 +18,17 @@ export async function uploadKyc(req) {
     const formData = await req.formData();
     const file = formData.get("file");
 
-    if (!(file instanceof File)) {
+    if (!file || typeof file === "string") {
       return {
         status: 400,
-        json: {
+        jsonBody: {
           error: "Please attach a valid ID proof file (PDF or JPG).",
         },
       };
     }
 
     const saved = await saveIdProofFile(file);
-    return { status: 201, json: saved };
+    return { status: 201, jsonBody: saved };
   } catch (err) {
     return handleApiError(err);
   }

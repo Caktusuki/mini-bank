@@ -4,11 +4,6 @@ import { findUserByMobile } from "../shared/cosmos.js";
 import { verifyPassword, signJwt } from "../shared/auth.js";
 import { handleApiError } from "../shared/errors.js";
 
-/**
- * POST /api/auth/login
- * Validates mobile + password, issues a JWT bearer token.
- * Replaces HMAC-signed httpOnly cookie auth with stateless JWT.
- */
 export async function authLogin(req) {
   try {
     const body = await req.json();
@@ -16,12 +11,18 @@ export async function authLogin(req) {
     const password = body.password || "";
 
     if (!mobile || !password) {
-      return { status: 400, json: { error: "Mobile number and password are required." } };
+      return {
+        status: 400,
+        jsonBody: { error: "Mobile number and password are required." },
+      };
     }
 
     const user = await findUserByMobile(mobile);
     if (!user || !verifyPassword(password, user.passwordHash)) {
-      return { status: 401, json: { error: "Invalid mobile number or password." } };
+      return {
+        status: 401,
+        jsonBody: { error: "Invalid mobile number or password." },
+      };
     }
 
     const sessionUser = {
@@ -34,7 +35,7 @@ export async function authLogin(req) {
 
     return {
       status: 200,
-      json: { user: sessionUser, token },
+      jsonBody: { user: sessionUser, token },
     };
   } catch (err) {
     return handleApiError(err);

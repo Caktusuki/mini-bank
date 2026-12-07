@@ -1,12 +1,8 @@
 "use strict";
 
 import { extractBearerToken, verifyJwt } from "../shared/auth.js";
-import {
-  getAccountByUserId,
-  listTransactions,
-} from "../shared/cosmos.js";
-import { handleApiError } from "../shared/errors.js";
-import { DomainError } from "../shared/errors.js";
+import { getAccountByUserId, listTransactions } from "../shared/cosmos.js";
+import { DomainError, handleApiError } from "../shared/errors.js";
 
 async function requireUser(req) {
   const token = extractBearerToken(req.headers);
@@ -21,7 +17,10 @@ export async function transactionsList(req) {
     const user = await requireUser(req);
     const url = new URL(req.url);
     const page = Math.max(1, Number(url.searchParams.get("page") ?? "1"));
-    const limit = Math.min(50, Math.max(1, Number(url.searchParams.get("limit") ?? "10")));
+    const limit = Math.min(
+      50,
+      Math.max(1, Number(url.searchParams.get("limit") ?? "10"))
+    );
     const search = url.searchParams.get("search") ?? "";
     const type = url.searchParams.get("type") ?? "ALL";
     const requestedAccountId = url.searchParams.get("accountId") ?? undefined;
@@ -32,7 +31,7 @@ export async function transactionsList(req) {
       if (!ownAccount) {
         return {
           status: 200,
-          json: { transactions: [], total: 0, page: 1, totalPages: 1 },
+          jsonBody: { transactions: [], total: 0, page: 1, totalPages: 1 },
         };
       }
       scopedAccountId = ownAccount.id;
@@ -46,7 +45,7 @@ export async function transactionsList(req) {
       limit,
     });
 
-    return { status: 200, json: result };
+    return { status: 200, jsonBody: result };
   } catch (err) {
     return handleApiError(err);
   }

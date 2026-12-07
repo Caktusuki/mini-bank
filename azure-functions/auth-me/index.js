@@ -8,18 +8,24 @@ export async function authMe(req) {
   try {
     const token = extractBearerToken(req.headers);
     if (!token) {
-      return { status: 200, json: { user: null, account: null, mode: "azure-blob" } };
+      return {
+        status: 200,
+        jsonBody: { user: null, account: null, mode: "azure-blob" },
+      };
     }
 
     const user = verifyJwt(token);
     if (!user) {
-      return { status: 401, json: { error: "Invalid or expired token." } };
+      return {
+        status: 401,
+        jsonBody: { error: "Invalid or expired token." },
+      };
     }
 
     const account = await getAccountByUserId(user.id);
     return {
       status: 200,
-      json: {
+      jsonBody: {
         user,
         account,
         mode: "azure-blob",

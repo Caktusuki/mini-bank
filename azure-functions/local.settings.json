@@ -1,21 +1,13 @@
 {
   "IsEncrypted": false,
   "Values": {
+    "AzureWebJobsStorage": "UseDevelopmentStorage=true",
     "FUNCTIONS_WORKER_RUNTIME": "node",
-    "FUNCTIONS_WORKER_RUNTIME_VERSION": "~18",
-
-    // --- Cosmos DB (SQL API) ---
-    // Provision via: az cosmosdb create ...
     "COSMOS_DB_ENDPOINT": "https://<cosmos-account>.documents.azure.com:443/",
     "COSMOS_DB_KEY": "<cosmos-primary-key>",
     "COSMOS_DB_DATABASE": "vaultlite",
-
-    // --- Azure Blob Storage ---
-    // Provision via: az storage account create ...
     "AZURE_STORAGE_CONNECTION_STRING": "DefaultEndpointsProtocol=https;AccountName=<storage-account>;AccountKey=<key>;EndpointSuffix=core.windows.net",
     "AZURE_STORAGE_CONTAINER_NAME": "kyc-id-proofs",
-
-    // --- Auth (Custom JWT) ---
-    "AUTH_SECRET": "<change-me-a-long-random-secret>"
+    "AUTH_SECRET": "change-this-to-a-long-random-secret"
   }
 }

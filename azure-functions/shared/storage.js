@@ -1,19 +1,8 @@
 "use strict";
 
 import crypto from "node:crypto";
-import { BlobServiceClient } from "@azure/storage-blob";
-
-/**
- * Azure Blob Storage data layer for KYC ID proof uploads.
- *
- * KYC uploads go to a private Blob container, accessed via short-lived SAS URLs.
- * Existing validation is kept inside the upload Function before upload:
- *   - max 2 MB
- *   - PDF or JPG only
- *   - magic-byte check
- *
- * storageBackend flips from local to azure-blob.
- */
+import { BlobSASPermissions, BlobServiceClient } from "@azure/storage-blob";
+import { DomainError } from "./errors.js";
 
 const MAX_UPLOAD_BYTES = 2 * 1024 * 1024; // 2 MB
 const ALLOWED_MIME_TYPES = new Set(["application/pdf", "image/jpeg"]);
@@ -41,7 +30,7 @@ function getBlobServiceClient() {
         "AZURE_STORAGE_CONNECTION_STRING must be set in local.settings.json / Function App settings."
       );
     }
-    blobServiceClient = new BlobServiceClient(connString);
+    blobServiceClient = BlobServiceClient.fromConnectionString(connString);
   }
   return blobServiceClient;
 }
@@ -52,30 +41,24 @@ async function getContainerClient() {
       process.env.AZURE_STORAGE_CONTAINER_NAME || "kyc-id-proofs";
     const serviceClient = getBlobServiceClient();
     containerClient = serviceClient.getContainerClient(containerName);
-    await containerClient.createIfNotExists({ access: "private" });
+    await containerClient.createIfNotExists();
   }
   return containerClient;
 }
 
 export async function saveIdProofFile(file) {
   if (!file) {
-    const err = new Error("Please choose an ID proof file (PDF or JPG).");
-    err.statusCode = 400;
-    throw err;
+    throw new DomainError("Please choose an ID proof file (PDF or JPG).", 400);
   }
 
-  // Max 2 MB strict check
   if (file.size === 0) {
-    const err = new Error("Uploaded file cannot be empty.");
-    err.statusCode = 400;
-    throw err;
+    throw new DomainError("Uploaded file cannot be empty.", 400);
   }
   if (file.size > MAX_UPLOAD_BYTES) {
-    const err = new Error(
-      "File too large: Maximum allowed ID proof size is 2 MB."
+    throw new DomainError(
+      "File too large: Maximum allowed ID proof size is 2 MB.",
+      400
     );
-    err.statusCode = 400;
-    throw err;
   }
 
   const ext = (file.name || "").toLowerCase();
@@ -88,19 +71,18 @@ export async function saveIdProofFile(file) {
     !ALLOWED_MIME_TYPES.has(mimeType) ||
     !ALLOWED_EXTENSIONS.has(extension)
   ) {
-    const err = new Error(
-      "Invalid file format: Only PDF and JPG/JPEG ID proofs are allowed."
+    throw new DomainError(
+      "Invalid file format: Only PDF and JPG/JPEG ID proofs are allowed.",
+      400
     );
-    err.statusCode = 400;
-    throw err;
   }
 
-  const arrayBuffer = await file.arrayBuffer();
-  const buffer = Buffer.from(arrayBuffer);
+  const buffer = Buffer.from(await file.arrayBuffer());
   if (!hasValidMagicBytes(buffer, mimeType)) {
-    const err = new Error("File content does not match PDF or JPG format.");
-    err.statusCode = 400;
-    throw err;
+    throw new DomainError(
+      "File content does not match PDF or JPG format.",
+      400
+    );
   }
 
   const safeBase = (file.name || "file")
@@ -115,14 +97,13 @@ export async function saveIdProofFile(file) {
     blobHTTPHeaders: { blobContentType: mimeType },
   });
 
-  // Generate a short-lived SAS URL (valid 1 hour) for private container access
-  const sasToken = blockBlobClient.generateSasUrl({
+  const sasUrl = await blockBlobClient.generateSasUrl({
     expiresOn: new Date(Date.now() + 60 * 60 * 1000),
-    permissions: "r", // read only
+    permissions: BlobSASPermissions.parse("r"),
   });
 
   return {
-    url: sasToken,
+    url: sasUrl,
     fileName: file.name,
     mimeType,
     size: file.size,

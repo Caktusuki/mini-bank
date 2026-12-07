@@ -3,7 +3,7 @@
 import type { AccountStatus } from "@/lib/types";
 
 const STYLES: Record<AccountStatus, string> = {
-  ACTIVE: "bg-emerald-100 text-emerald-800 border-emerald-200",
+  ACTIVE: "bg-brand-100 text-brand-800 border-brand-200",
   FROZEN: "bg-amber-100 text-amber-800 border-amber-200",
   CLOSED: "bg-rose-100 text-rose-800 border-rose-200",
 };

@@ -1,19 +1,59 @@
 @import "tailwindcss";
 
 :root {
-  --background: #f8fafc;
-  --foreground: #0f172a;
+  --background: #f7f8fa;
+  --foreground: #161a1f;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+    "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* Brand palette (teal) modeled on the reference dashboard design */
+  --color-brand-50: #eef8fc;
+  --color-brand-100: #d9eff8;
+  --color-brand-200: #b3dfef;
+  --color-brand-300: #7fc7e1;
+  --color-brand-400: #45abcf;
+  --color-brand-500: #2c95bb;
+  --color-brand-600: #2c8db8;
+  --color-brand-700: #23749a;
+  --color-brand-800: #215f7e;
+  --color-brand-900: #204f68;
+  --color-brand-950: #143345;
+
+  /* Neutral canvas + hairline borders from the reference design */
+  --color-canvas: #f7f8fa;
+  --color-line: #e7eaee;
+  --color-ink: #161a1f;
+  --color-muted: #667085;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans);
+}
+
+::selection {
+  background: #cfe9f3;
+  color: #143345;
+}
+
+/* Thin, quiet scrollbars to match the clean admin aesthetic */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #d3d9df transparent;
+}
+
+@layer base {
+  input,
+  select,
+  textarea,
+  button {
+    font-family: inherit;
+  }
 }

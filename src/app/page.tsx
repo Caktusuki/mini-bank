@@ -30,11 +30,11 @@ export default function HomePage() {
   }, [router]);
 
   return (
-    <main className="min-h-screen flex flex-col items-center justify-center bg-slate-950 text-white gap-3">
-      <div className="w-12 h-12 rounded-2xl bg-emerald-500/20 border border-emerald-400/30 flex items-center justify-center text-emerald-400">
-        <Landmark className="w-6 h-6 animate-pulse" />
+    <main className="min-h-screen flex flex-col items-center justify-center bg-canvas text-ink gap-3">
+      <div className="w-11 h-11 rounded-xl bg-brand-600 text-white flex items-center justify-center shadow-sm">
+        <Landmark className="w-5 h-5 animate-pulse" />
       </div>
-      <p className="text-sm text-slate-400">Loading VaultLite Bank...</p>
+      <p className="text-[13px] text-muted">Loading VaultLite...</p>
     </main>
   );
 }

@@ -28,10 +28,13 @@ A full-stack **Mini Digital Bank App** built with **Next.js (App Router + TypeSc
 ## Pages & API Endpoints
 
 ### Pages
-- `/login` — Sign in, register new user, or 1-click demo login
-- `/dashboard` — Balance card, Deposit / Withdraw actions, Search + Filter + 10/page Digital Passbook
+- `/login` — Clean light sign-in / register screen with 1-click demo logins
+- `/dashboard` — Overview: balance card, Deposit / Withdraw actions, and recent passbook entries
+- `/transactions` — Full-page Transaction History: search (⌘K), type filter, CSV export, 10 records/page
 - `/account` — Create / Edit account, upload 2 MB PDF/JPG KYC ID proof, test duplicate mobile guard
 - `/admin` — Admin console (Account Freeze/Unfreeze/Close + global transactions audit; shows **Access Denied** to normal users)
+
+All authenticated pages use a shared responsive sidebar shell (`src/components/AppShell.tsx`, `src/components/Sidebar.tsx`): fixed sidebar on desktop, drawer navigation on mobile. Styling uses a white/teal design system defined in `src/app/globals.css`.
 
 ### APIs
 - `POST /api/auth/login`, `POST /api/auth/register`, `POST /api/auth/logout`, `GET /api/auth/me`

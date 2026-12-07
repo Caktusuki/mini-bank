@@ -15,7 +15,10 @@ import {
   type UserRecord,
 } from "./types";
 
-const LOCAL_DB_PATH = path.join(process.cwd(), "data", "bank-db.json");
+const IS_READONLY_FS = Boolean(process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME);
+const LOCAL_DB_PATH = IS_READONLY_FS
+  ? path.join("/tmp", "vaultlite-data", "bank-db.json")
+  : path.join(process.cwd(), "data", "bank-db.json");
 
 export class DomainError extends Error {
   statusCode: number;

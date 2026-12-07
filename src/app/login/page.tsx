@@ -11,6 +11,7 @@ import {
   User,
   Wallet,
 } from "lucide-react";
+import { apiFetch, setAuthToken } from "@/lib/api-client";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -30,9 +31,8 @@ export default function LoginPage() {
     try {
       const endpoint =
         targetMode === "login" ? "/api/auth/login" : "/api/auth/register";
-      const res = await fetch(endpoint, {
+      const res = await apiFetch(endpoint, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
       const data = await res.json();
@@ -40,12 +40,15 @@ export default function LoginPage() {
         setError(data.error || "Authentication failed.");
         return;
       }
+      // Store the JWT token for subsequent authenticated requests
+      if (data.token) {
+        setAuthToken(data.token);
+      }
       if (data.user?.role === "admin") {
         router.push("/admin");
       } else {
         router.push("/dashboard");
       }
-      router.refresh();
     } catch {
       setError("Network error. Please try again.");
     } finally {

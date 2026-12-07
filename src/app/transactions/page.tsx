@@ -11,6 +11,7 @@ import {
 import { AppShell, PageHeader } from "@/components/AppShell";
 import { Pagination } from "@/components/Pagination";
 import { formatCurrency, formatDateTime } from "@/lib/format";
+import { apiJson, apiFetch } from "@/lib/api-client";
 import type {
   BankAccount,
   BankTransaction,
@@ -72,8 +73,7 @@ export default function TransactionsPage() {
 
   useEffect(() => {
     let active = true;
-    fetch("/api/auth/me")
-      .then((res) => res.json())
+    apiJson("/api/auth/me")
       .then((data) => {
         if (!active) return;
         if (!data.user) {
@@ -82,7 +82,7 @@ export default function TransactionsPage() {
         }
         setUser(data.user);
         setAccount(data.account);
-        setBackendMode(data.mode || "local-json");
+        setBackendMode(data.mode || "azure-blob");
         setLoadingAuth(false);
       })
       .catch(() => {
@@ -113,20 +113,20 @@ export default function TransactionsPage() {
       search,
       type: typeFilter,
     });
-    fetch(`/api/transactions?${qs.toString()}`)
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
+    (async () => {
+      try {
+        const data = await apiJson(`/api/transactions?${qs.toString()}`);
         if (!active || !data) return;
         setTransactions(data.transactions || []);
         setTotal(data.total || 0);
         setTotalPages(data.totalPages || 1);
         setLoading(false);
-      })
-      .catch(() => {
+      } catch {
         if (!active) return;
         setError("Could not load transactions.");
         setLoading(false);
-      });
+      }
+    })();
     return () => {
       active = false;
     };
@@ -146,7 +146,7 @@ export default function TransactionsPage() {
           search,
           type: typeFilter,
         });
-        const res = await fetch(`/api/transactions?${qs.toString()}`);
+        const res = await apiFetch(`/api/transactions?${qs.toString()}`);
         if (!res.ok) throw new Error("Export failed");
         const data = await res.json();
         collected.push(...(data.transactions || []));

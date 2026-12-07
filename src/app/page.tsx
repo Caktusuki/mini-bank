@@ -3,14 +3,14 @@
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { Landmark } from "lucide-react";
+import { apiJson } from "@/lib/api-client";
 
 export default function HomePage() {
   const router = useRouter();
 
   useEffect(() => {
     let active = true;
-    fetch("/api/auth/me")
-      .then((res) => res.json())
+    apiJson("/api/auth/me")
       .then((data) => {
         if (!active) return;
         if (!data.user) {

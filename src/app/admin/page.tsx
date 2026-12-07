@@ -19,6 +19,7 @@ import { StatCard } from "@/components/StatCard";
 import { Pagination } from "@/components/Pagination";
 import { StatusBadge } from "@/components/StatusBadge";
 import { formatCurrency, formatDateTime } from "@/lib/format";
+import { apiJson, apiFetch } from "@/lib/api-client";
 import type {
   AccountStatus,
   BankAccount,
@@ -61,42 +62,42 @@ export default function AdminPage() {
   const [actionSuccess, setActionSuccess] = useState("");
 
   const fetchOverview = useCallback(async () => {
-    const meRes = await fetch("/api/auth/me");
-    const meData = await meRes.json();
-    setUser(meData.user);
-    setBackendMode(meData.mode || "local-json");
+    try {
+      const meData = await apiJson("/api/auth/me");
+      setUser(meData.user);
+      setBackendMode(meData.mode || "azure-blob");
 
-    if (!meData.user || meData.user.role !== "admin") {
-      setAccessDenied(true);
+      if (!meData.user || meData.user.role !== "admin") {
+        setAccessDenied(true);
+        setLoading(false);
+        return;
+      }
+
+      const qs = new URLSearchParams({
+        accPage: String(accPage),
+        accSearch,
+        accStatus,
+        txnPage: String(txnPage),
+        txnSearch,
+        txnType,
+      });
+      const data = await apiJson(`/api/admin/overview?${qs.toString()}`);
+      setStats(data.stats);
+      setAccounts(data.accountsData?.accounts || []);
+      setAccTotal(data.accountsData?.total || 0);
+      setAccTotalPages(data.accountsData?.totalPages || 1);
+
+      setTransactions(data.transactionsData?.transactions || []);
+      setTxnTotal(data.transactionsData?.total || 0);
+      setTxnTotalPages(data.transactionsData?.totalPages || 1);
+      setAccessDenied(false);
       setLoading(false);
-      return;
-    }
-
-    const qs = new URLSearchParams({
-      accPage: String(accPage),
-      accSearch,
-      accStatus,
-      txnPage: String(txnPage),
-      txnSearch,
-      txnType,
-    });
-    const res = await fetch(`/api/admin/overview?${qs.toString()}`);
-    if (res.status === 403 || res.status === 401) {
-      setAccessDenied(true);
+    } catch (err) {
+      if ((err as Error)?.message?.includes("401") || (err as Error)?.message?.includes("403")) {
+        setAccessDenied(true);
+      }
       setLoading(false);
-      return;
     }
-    const data = await res.json();
-    setStats(data.stats);
-    setAccounts(data.accountsData?.accounts || []);
-    setAccTotal(data.accountsData?.total || 0);
-    setAccTotalPages(data.accountsData?.totalPages || 1);
-
-    setTransactions(data.transactionsData?.transactions || []);
-    setTxnTotal(data.transactionsData?.total || 0);
-    setTxnTotalPages(data.transactionsData?.totalPages || 1);
-    setAccessDenied(false);
-    setLoading(false);
   }, [accPage, accSearch, accStatus, txnPage, txnSearch, txnType]);
 
   useEffect(() => {
@@ -109,25 +110,18 @@ export default function AdminPage() {
       txnSearch,
       txnType,
     });
-    fetch("/api/auth/me")
-      .then((res) => res.json())
+    apiJson("/api/auth/me")
       .then(async (meData) => {
         if (!active) return;
         setUser(meData.user);
-        setBackendMode(meData.mode || "local-json");
+        setBackendMode(meData.mode || "azure-blob");
         if (!meData.user || meData.user.role !== "admin") {
           setAccessDenied(true);
           setLoading(false);
           return;
         }
-        const res = await fetch(`/api/admin/overview?${qs.toString()}`);
+        const data = await apiJson(`/api/admin/overview?${qs.toString()}`);
         if (!active) return;
-        if (res.status === 403 || res.status === 401) {
-          setAccessDenied(true);
-          setLoading(false);
-          return;
-        }
-        const data = await res.json();
         if (!active) return;
         setStats(data.stats);
         setAccounts(data.accountsData?.accounts || []);
@@ -147,13 +141,12 @@ export default function AdminPage() {
   async function handleStatusChange(accountId: string, nextStatus: AccountStatus) {
     setActionError("");
     setActionSuccess("");
-    const res = await fetch(`/api/accounts/${accountId}`, {
+    const result = await apiFetch(`/api/accounts/${accountId}`, {
       method: "PATCH",
-      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ status: nextStatus }),
     });
-    const data = await res.json();
-    if (!res.ok) {
+    const data = await result.json();
+    if (!result.ok) {
       setActionError(data.error || "Status transition blocked.");
       return;
     }

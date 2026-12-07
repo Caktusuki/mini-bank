@@ -1,0 +1,16 @@
+# Azure Functions local settings
+local.settings.json
+*.local.json
+
+# Node
+node_modules/
+npm-debug.log*
+.yarn-integrity
+
+# Azure Functions
+.local/
+.vscode/
+
+# OS
+.DS_Store
+Thumbs.db

@@ -1,0 +1,13 @@
+{
+  "IsEncrypted": false,
+  "Values": {
+    "AzureWebJobsStorage": "UseDevelopmentStorage=true",
+    "FUNCTIONS_WORKER_RUNTIME": "node",
+    "COSMOS_DB_ENDPOINT": "https://<cosmos-account>.documents.azure.com:443/",
+    "COSMOS_DB_KEY": "<cosmos-primary-key>",
+    "COSMOS_DB_DATABASE": "vaultlite",
+    "AZURE_STORAGE_CONNECTION_STRING": "DefaultEndpointsProtocol=https;AccountName=<storage-account>;AccountKey=<key>;EndpointSuffix=core.windows.net",
+    "AZURE_STORAGE_CONTAINER_NAME": "kyc-id-proofs",
+    "AUTH_SECRET": "change-this-to-a-long-random-secret"
+  }
+}

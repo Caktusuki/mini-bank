@@ -13,6 +13,7 @@ import {
   X,
 } from "lucide-react";
 import type { SessionUser } from "@/lib/types";
+import { apiUrl, setAuthToken } from "@/lib/api-client";
 
 interface SidebarProps {
   user: SessionUser | null;
@@ -79,7 +80,8 @@ export function Sidebar({ user, backendMode }: SidebarProps) {
   const [open, setOpen] = useState(false);
 
   async function handleLogout() {
-    await fetch("/api/auth/logout", { method: "POST" });
+    await fetch(apiUrl("/api/auth/logout"), { method: "POST" });
+    setAuthToken(null);
     router.push("/login");
     router.refresh();
   }

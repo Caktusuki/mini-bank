@@ -13,7 +13,7 @@ import {
   Search,
   Wallet,
 } from "lucide-react";
-import { Navbar } from "@/components/Navbar";
+import { AppShell, PageHeader } from "@/components/AppShell";
 import { Pagination } from "@/components/Pagination";
 import { StatusBadge } from "@/components/StatusBadge";
 import { formatCurrency, formatDateTime } from "@/lib/format";
@@ -170,12 +170,9 @@ export default function DashboardPage() {
 
   if (loadingAuth) {
     return (
-      <div className="min-h-screen bg-slate-50">
-        <Navbar user={null} />
-        <div className="max-w-6xl mx-auto p-6 text-slate-500 text-sm">
-          Loading dashboard...
-        </div>
-      </div>
+      <AppShell user={null}>
+        <div className="py-10 text-sm text-muted">Loading dashboard...</div>
+      </AppShell>
     );
   }
 
@@ -183,19 +180,32 @@ export default function DashboardPage() {
     account?.status === "FROZEN" || account?.status === "CLOSED";
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col">
-      <Navbar user={user} backendMode={backendMode} />
+    <AppShell user={user} backendMode={backendMode}>
+      <PageHeader
+        title="Overview"
+        subtitle={`Welcome back${user ? `, ${user.name}` : ""} · your balance and recent activity`}
+        actions={
+          account ? (
+            <Link
+              href="/transactions"
+              className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg border border-line bg-white text-[12.5px] font-semibold text-[#3f4954] hover:bg-[#f6f8fa]"
+            >
+              View transaction history
+            </Link>
+          ) : undefined
+        }
+      />
 
-      <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+      <div className="space-y-6">
         {!account ? (
-          <div className="bg-white rounded-2xl border border-slate-200 p-8 text-center space-y-4 shadow-sm">
-            <div className="w-12 h-12 mx-auto rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center">
+          <div className="bg-white rounded-xl border border-line p-8 text-center space-y-4 shadow-sm">
+            <div className="w-12 h-12 mx-auto rounded-xl bg-brand-100 text-brand-700 flex items-center justify-center">
               <Wallet className="w-6 h-6" />
             </div>
-            <h1 className="text-xl font-bold text-slate-900">
+            <h1 className="text-xl font-bold text-ink">
               No Bank Account Found Yet
             </h1>
-            <p className="text-sm text-slate-600 max-w-md mx-auto">
+            <p className="text-sm text-muted max-w-md mx-auto">
               {user?.role === "admin"
                 ? "You are signed in as Admin. Visit the Admin Panel to manage all customer accounts and transactions, or open a personal account."
                 : "Open your digital bank account with your mobile number and KYC ID proof to start depositing and tracking your passbook."}
@@ -203,7 +213,7 @@ export default function DashboardPage() {
             <div className="flex flex-wrap justify-center gap-3">
               <Link
                 href="/account"
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-700"
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-brand-600 text-white text-sm font-semibold hover:bg-brand-700"
               >
                 <PlusCircle className="w-4 h-4" />
                 Open Bank Account
@@ -211,7 +221,7 @@ export default function DashboardPage() {
               {user?.role === "admin" && (
                 <Link
                   href="/admin"
-                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 text-white text-sm font-semibold hover:bg-slate-800"
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-line bg-white text-[#3f4954] text-sm font-semibold hover:bg-[#f6f8fa]"
                 >
                   Go to Admin Panel
                 </Link>
@@ -222,57 +232,57 @@ export default function DashboardPage() {
           <>
             {/* Top summary + Deposit/Withdraw */}
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-              <section className="lg:col-span-5 bg-gradient-to-br from-slate-900 to-slate-800 text-white rounded-2xl p-6 shadow-md flex flex-col justify-between gap-5">
+              <section className="lg:col-span-5 bg-white border border-line rounded-xl p-6 shadow-sm flex flex-col justify-between gap-5">
                 <div className="flex items-start justify-between gap-3">
                   <div>
-                    <p className="text-xs uppercase tracking-wider text-slate-400 font-semibold">
-                      Account Balance
+                    <p className="text-[11px] uppercase tracking-wider text-muted font-semibold">
+                      Available Balance
                     </p>
-                    <h1 className="text-3xl sm:text-4xl font-bold tracking-tight mt-1">
+                    <h2 className="text-[34px] leading-tight font-semibold tracking-tight mt-1 text-ink">
                       {formatCurrency(account.balance)}
-                    </h1>
+                    </h2>
                   </div>
                   <StatusBadge status={account.status} />
                 </div>
 
-                <div className="grid grid-cols-2 gap-3 text-xs bg-white/5 border border-white/10 rounded-xl p-3.5">
+                <div className="grid grid-cols-2 gap-3 text-xs bg-[#f8fafb] border border-line rounded-lg p-3.5">
                   <div>
-                    <span className="text-slate-400 block">Account Holder</span>
-                    <span className="font-semibold text-white">
+                    <span className="text-muted block">Account Holder</span>
+                    <span className="font-semibold text-ink">
                       {account.holderName}
                     </span>
                   </div>
                   <div>
-                    <span className="text-slate-400 block">Account Number</span>
-                    <span className="font-mono font-semibold text-emerald-300">
+                    <span className="text-muted block">Account Number</span>
+                    <span className="font-mono font-semibold text-brand-700">
                       {account.accountNumber}
                     </span>
                   </div>
                   <div>
-                    <span className="text-slate-400 block">Registered Mobile</span>
-                    <span className="font-mono text-white">{account.mobile}</span>
+                    <span className="text-muted block">Registered Mobile</span>
+                    <span className="font-mono text-ink">{account.mobile}</span>
                   </div>
                   <div>
-                    <span className="text-slate-400 block">KYC ID Proof</span>
+                    <span className="text-muted block">KYC ID Proof</span>
                     {account.idProofUrl ? (
                       <a
                         href={account.idProofUrl}
                         target="_blank"
                         rel="noreferrer"
-                        className="text-emerald-300 underline font-medium"
+                        className="text-brand-700 underline font-medium"
                       >
                         {account.idProofName || "View Proof"}
                       </a>
                     ) : (
-                      <Link href="/account" className="text-amber-300 underline">
+                      <Link href="/account" className="text-amber-600 underline">
                         Upload KYC
                       </Link>
                     )}
                   </div>
                 </div>
 
-                <div className="text-[11px] text-slate-300 flex items-center gap-2">
-                  <CreditCard className="w-4 h-4 text-emerald-400 shrink-0" />
+                <div className="text-[11px] text-muted flex items-center gap-2">
+                  <CreditCard className="w-4 h-4 text-brand-600 shrink-0" />
                   <span>
                     Status Flow: <strong>ACTIVE</strong> →{" "}
                     <strong>FROZEN</strong> → <strong>CLOSED</strong> (No
@@ -281,20 +291,20 @@ export default function DashboardPage() {
                 </div>
               </section>
 
-              <section className="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
+              <section className="lg:col-span-7 bg-white rounded-xl border border-line p-6 shadow-sm space-y-4">
                 <div className="flex items-center justify-between gap-2">
                   <div>
-                    <h2 className="text-lg font-bold text-slate-900">
+                    <h2 className="text-[15px] font-semibold text-ink">
                       Deposit & Withdraw
                     </h2>
-                    <p className="text-xs text-slate-500">
+                    <p className="text-xs text-muted">
                       Every transaction generates a unique Transaction ID and
                       Passbook entry.
                     </p>
                   </div>
                   <Link
                     href="/account"
-                    className="text-xs font-semibold text-emerald-700 hover:underline"
+                    className="text-xs font-semibold text-brand-700 hover:underline"
                   >
                     Edit Account / KYC →
                   </Link>
@@ -325,15 +335,15 @@ export default function DashboardPage() {
                 )}
 
                 {txnSuccess && (
-                  <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm font-medium flex items-center gap-2">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                  <div className="p-3 rounded-xl bg-brand-50 border border-brand-200 text-brand-800 text-sm font-medium flex items-center gap-2">
+                    <CheckCircle2 className="w-4 h-4 text-brand-600 shrink-0" />
                     <span>{txnSuccess}</span>
                   </div>
                 )}
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                    <label className="block text-xs font-semibold text-[#3f4954] mb-1.5">
                       Amount (₹)
                     </label>
                     <input
@@ -343,11 +353,11 @@ export default function DashboardPage() {
                       value={amount}
                       onChange={(e) => setAmount(e.target.value)}
                       placeholder="e.g. 1500"
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-line text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                    <label className="block text-xs font-semibold text-[#3f4954] mb-1.5">
                       Remark / Note (Optional)
                     </label>
                     <input
@@ -355,7 +365,7 @@ export default function DashboardPage() {
                       value={note}
                       onChange={(e) => setNote(e.target.value)}
                       placeholder="e.g. UPI savings or ATM cash"
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-line text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
                     />
                   </div>
                 </div>
@@ -367,8 +377,8 @@ export default function DashboardPage() {
                     onClick={() => handleTransaction("DEPOSIT")}
                     className={`flex-1 min-w-[140px] py-2.5 px-4 rounded-xl text-sm font-semibold inline-flex items-center justify-center gap-2 transition disabled:opacity-60 disabled:cursor-not-allowed ${
                       isFrozenOrClosed
-                        ? "bg-slate-200 text-slate-600"
-                        : "bg-emerald-600 hover:bg-emerald-700 text-white"
+                        ? "bg-slate-200 text-muted"
+                        : "bg-brand-600 hover:bg-brand-700 text-white"
                     }`}
                   >
                     <ArrowDownLeft className="w-4 h-4" />
@@ -380,15 +390,15 @@ export default function DashboardPage() {
                     onClick={() => handleTransaction("WITHDRAW")}
                     className={`flex-1 min-w-[140px] py-2.5 px-4 rounded-xl text-sm font-semibold inline-flex items-center justify-center gap-2 transition disabled:opacity-60 disabled:cursor-not-allowed ${
                       isFrozenOrClosed
-                        ? "bg-slate-200 text-slate-600"
-                        : "bg-slate-900 hover:bg-slate-800 text-white"
+                        ? "bg-slate-200 text-muted"
+                        : "border border-line bg-white text-[#3f4954] hover:bg-[#f6f8fa]"
                     }`}
                   >
                     <ArrowUpRight className="w-4 h-4" />
                     Withdraw Money
                   </button>
                 </div>
-                <p className="text-[11px] text-slate-500">
+                <p className="text-[11px] text-muted">
                   Tip: Try withdrawing more than your balance to verify the{" "}
                   <strong>&quot;Insufficient Funds&quot;</strong> negative-balance
                   guard.
@@ -397,13 +407,13 @@ export default function DashboardPage() {
             </div>
 
             {/* Passbook Table */}
-            <section className="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
+            <section className="bg-white rounded-xl border border-line p-5 sm:p-6 shadow-sm space-y-4">
               <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
                 <div>
-                  <h2 className="text-lg font-bold text-slate-900">
+                  <h2 className="text-[15px] font-semibold text-ink">
                     Digital Passbook ({totalTxns} entries)
                   </h2>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-muted">
                     Search by Transaction ID or remark • Filter by Deposit /
                     Withdraw • 10 records per page
                   </p>
@@ -414,7 +424,7 @@ export default function DashboardPage() {
                   className="flex flex-wrap items-center gap-2"
                 >
                   <div className="relative flex-1 sm:w-64">
-                    <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                    <Search className="w-4 h-4 text-[#98a2b3] absolute left-3 top-1/2 -translate-y-1/2" />
                     <input
                       type="text"
                       value={search}
@@ -423,7 +433,7 @@ export default function DashboardPage() {
                         setPage(1);
                       }}
                       placeholder="Search TXN ID or note..."
-                      className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                      className="w-full pl-9 pr-3 py-2 rounded-xl border border-line text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
                     />
                   </div>
                   <select
@@ -432,7 +442,7 @@ export default function DashboardPage() {
                       setTypeFilter(e.target.value as TransactionType | "ALL");
                       setPage(1);
                     }}
-                    className="px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                    className="px-3 py-2 rounded-xl border border-line text-sm bg-white focus:outline-none focus:ring-2 focus:ring-brand-500"
                   >
                     <option value="ALL">All Types</option>
                     <option value="DEPOSIT">Deposits Only</option>
@@ -444,7 +454,7 @@ export default function DashboardPage() {
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-sm border-collapse">
                   <thead>
-                    <tr className="border-b border-slate-200 text-xs uppercase text-slate-500">
+                    <tr className="border-b border-line text-xs uppercase text-muted">
                       <th className="py-3 pr-4">Transaction ID</th>
                       <th className="py-3 pr-4">Type</th>
                       <th className="py-3 pr-4">Remark</th>
@@ -453,30 +463,30 @@ export default function DashboardPage() {
                       <th className="py-3">Date & Time</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100">
+                  <tbody className="divide-y divide-[#eef1f4]">
                     {loadingTxns ? (
                       <tr>
-                        <td colSpan={6} className="py-8 text-center text-slate-400">
+                        <td colSpan={6} className="py-8 text-center text-[#98a2b3]">
                           Loading passbook entries...
                         </td>
                       </tr>
                     ) : transactions.length === 0 ? (
                       <tr>
-                        <td colSpan={6} className="py-8 text-center text-slate-400">
+                        <td colSpan={6} className="py-8 text-center text-[#98a2b3]">
                           No matching transactions found.
                         </td>
                       </tr>
                     ) : (
                       transactions.map((txn) => (
-                        <tr key={txn.id} className="hover:bg-slate-50/80">
-                          <td className="py-3 pr-4 font-mono text-xs font-semibold text-slate-700 whitespace-nowrap">
+                        <tr key={txn.id} className="hover:bg-canvas/80">
+                          <td className="py-3 pr-4 font-mono text-xs font-semibold text-[#3f4954] whitespace-nowrap">
                             {txn.transactionId}
                           </td>
                           <td className="py-3 pr-4 whitespace-nowrap">
                             <span
                               className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold ${
                                 txn.type === "DEPOSIT"
-                                  ? "bg-emerald-50 text-emerald-700"
+                                  ? "bg-brand-50 text-brand-700"
                                   : "bg-rose-50 text-rose-700"
                               }`}
                             >
@@ -488,21 +498,21 @@ export default function DashboardPage() {
                               {txn.type}
                             </span>
                           </td>
-                          <td className="py-3 pr-4 text-slate-700">{txn.note}</td>
+                          <td className="py-3 pr-4 text-[#3f4954]">{txn.note}</td>
                           <td
                             className={`py-3 pr-4 text-right font-semibold whitespace-nowrap ${
                               txn.type === "DEPOSIT"
-                                ? "text-emerald-700"
+                                ? "text-brand-700"
                                 : "text-rose-700"
                             }`}
                           >
                             {txn.type === "DEPOSIT" ? "+" : "-"}
                             {formatCurrency(txn.amount)}
                           </td>
-                          <td className="py-3 pr-4 text-right font-mono text-slate-800 whitespace-nowrap">
+                          <td className="py-3 pr-4 text-right font-mono text-ink whitespace-nowrap">
                             {formatCurrency(txn.balanceAfter)}
                           </td>
-                          <td className="py-3 text-xs text-slate-500 whitespace-nowrap">
+                          <td className="py-3 text-xs text-muted whitespace-nowrap">
                             {formatDateTime(txn.createdAt)}
                           </td>
                         </tr>
@@ -521,7 +531,7 @@ export default function DashboardPage() {
             </section>
           </>
         )}
-      </main>
-    </div>
+      </div>
+    </AppShell>
   );
 }

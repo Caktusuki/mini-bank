@@ -11,7 +11,7 @@ import {
   Trash2,
   Upload,
 } from "lucide-react";
-import { Navbar } from "@/components/Navbar";
+import { AppShell, PageHeader } from "@/components/AppShell";
 import { StatusBadge } from "@/components/StatusBadge";
 import { formatCurrency } from "@/lib/format";
 import {
@@ -238,29 +238,29 @@ export default function AccountPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-slate-50">
-        <Navbar user={null} />
-        <div className="max-w-4xl mx-auto p-6 text-sm text-slate-500">
-          Loading account settings...
-        </div>
-      </div>
+      <AppShell user={null}>
+        <div className="py-10 text-sm text-muted">Loading account settings...</div>
+      </AppShell>
     );
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col">
-      <Navbar user={user} backendMode={backendMode} />
+    <AppShell user={user} backendMode={backendMode}>
+      <PageHeader
+        title="Account & KYC"
+        subtitle="Manage your account holder details and upload a valid ID proof."
+      />
 
-      <main className="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
-        <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-5">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+      <div className="space-y-6">
+        <div className="bg-white rounded-xl border border-line p-6 shadow-sm space-y-5">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-4">
             <div>
-              <h1 className="text-xl font-bold text-slate-900">
+              <h1 className="text-[17px] font-semibold text-ink">
                 {account
                   ? "Edit Bank Account & KYC ID Proof"
                   : "Create New Bank Account"}
               </h1>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-muted">
                 {account
                   ? `Account ${account.accountNumber} • Current Balance: ${formatCurrency(
                       account.balance
@@ -278,8 +278,8 @@ export default function AccountPage() {
           )}
 
           {success && (
-            <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm font-medium flex items-center gap-2">
-              <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+            <div className="p-3.5 rounded-xl bg-brand-50 border border-brand-200 text-brand-800 text-sm font-medium flex items-center gap-2">
+              <CheckCircle2 className="w-4 h-4 text-brand-600 shrink-0" />
               <span>{success}</span>
             </div>
           )}
@@ -287,7 +287,7 @@ export default function AccountPage() {
           <form onSubmit={handleSaveAccount} className="space-y-4">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                <label className="block text-xs font-semibold text-[#3f4954] mb-1.5">
                   Account Holder Name
                 </label>
                 <input
@@ -295,12 +295,12 @@ export default function AccountPage() {
                   required
                   value={holderName}
                   onChange={(e) => setHolderName(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-line text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                <label className="block text-xs font-semibold text-[#3f4954] mb-1.5">
                   Mobile Number (Unique per Account)
                 </label>
                 <input
@@ -309,14 +309,14 @@ export default function AccountPage() {
                   disabled={Boolean(account)}
                   value={mobile}
                   onChange={(e) => setMobile(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm disabled:bg-slate-100 disabled:text-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-line text-sm disabled:bg-[#f3f5f7] disabled:text-muted focus:outline-none focus:ring-2 focus:ring-brand-500"
                 />
               </div>
             </div>
 
             {!account && (
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                <label className="block text-xs font-semibold text-[#3f4954] mb-1.5">
                   Opening Deposit (₹, must be ≥ 0)
                 </label>
                 <input
@@ -325,20 +325,20 @@ export default function AccountPage() {
                   step="0.01"
                   value={initialDeposit}
                   onChange={(e) => setInitialDeposit(e.target.value)}
-                  className="w-full sm:w-64 px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                  className="w-full sm:w-64 px-3.5 py-2.5 rounded-xl border border-line text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
                 />
               </div>
             )}
 
             {/* Trap 5: KYC ID Proof Upload (Max 2 MB, PDF/JPG only) */}
-            <div className="p-4 rounded-xl border border-dashed border-slate-300 bg-slate-50 space-y-3">
+            <div className="p-4 rounded-xl border border-dashed border-line bg-canvas space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <h2 className="text-sm font-semibold text-slate-900 flex items-center gap-2">
-                    <Upload className="w-4 h-4 text-emerald-600" />
+                  <h2 className="text-sm font-semibold text-ink flex items-center gap-2">
+                    <Upload className="w-4 h-4 text-brand-600" />
                     KYC ID Proof Upload
                   </h2>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-muted">
                     Strict rules: <strong>Max 2 MB</strong> •{" "}
                     <strong>PDF or JPG/JPEG only</strong>
                   </p>
@@ -348,7 +348,7 @@ export default function AccountPage() {
                     href={idProofUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-100 text-emerald-800 text-xs font-semibold hover:bg-emerald-200"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-brand-100 text-brand-800 text-xs font-semibold hover:bg-brand-200"
                   >
                     <FileText className="w-3.5 h-3.5" />
                     {idProofName || "View Uploaded ID"}
@@ -361,10 +361,10 @@ export default function AccountPage() {
                 accept=".pdf,.jpg,.jpeg,application/pdf,image/jpeg"
                 disabled={uploading}
                 onChange={handleFileChange}
-                className="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-slate-900 file:text-white hover:file:bg-slate-800"
+                className="block w-full text-xs text-muted file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-brand-600 file:text-white hover:file:bg-brand-700"
               />
               {uploading && (
-                <p className="text-xs text-emerald-700 font-medium">
+                <p className="text-xs text-brand-700 font-medium">
                   Validating & uploading ID proof...
                 </p>
               )}
@@ -374,7 +374,7 @@ export default function AccountPage() {
               <button
                 type="submit"
                 disabled={saving || uploading}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold disabled:opacity-60"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold disabled:opacity-60"
               >
                 {account ? (
                   <>
@@ -404,14 +404,14 @@ export default function AccountPage() {
         </div>
 
         {/* Trap 1 Tester: Duplicate Mobile Check */}
-        <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
+        <div className="bg-white rounded-xl border border-line p-6 shadow-sm space-y-4">
           <div className="flex items-start gap-2.5">
             <ShieldAlert className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
             <div>
-              <h2 className="text-base font-bold text-slate-900">
+              <h2 className="text-base font-bold text-ink">
                 Duplicate Mobile Guard (1 Account / Mobile)
               </h2>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-muted">
                 Test creating another bank account with an existing mobile
                 number (e.g. <span className="font-mono">9876543210</span>) to
                 verify the duplicate block.
@@ -424,7 +424,7 @@ export default function AccountPage() {
             className="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end"
           >
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
+              <label className="block text-xs font-semibold text-[#3f4954] mb-1">
                 Holder Name
               </label>
               <input
@@ -432,11 +432,11 @@ export default function AccountPage() {
                 required
                 value={dupHolder}
                 onChange={(e) => setDupHolder(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"
+                className="w-full px-3 py-2 rounded-xl border border-line text-sm"
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
+              <label className="block text-xs font-semibold text-[#3f4954] mb-1">
                 Mobile Number
               </label>
               <input
@@ -444,12 +444,12 @@ export default function AccountPage() {
                 required
                 value={dupMobile}
                 onChange={(e) => setDupMobile(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"
+                className="w-full px-3 py-2 rounded-xl border border-line text-sm"
               />
             </div>
             <button
               type="submit"
-              className="py-2 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold"
+              className="py-2 px-4 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold"
             >
               Attempt Duplicate Create
             </button>
@@ -459,7 +459,7 @@ export default function AccountPage() {
             <div
               className={`p-3 rounded-xl text-sm font-medium border ${
                 dupResult.ok
-                  ? "bg-emerald-50 border-emerald-200 text-emerald-800"
+                  ? "bg-brand-50 border-brand-200 text-brand-800"
                   : "bg-rose-50 border-rose-200 text-rose-700"
               }`}
             >
@@ -467,7 +467,7 @@ export default function AccountPage() {
             </div>
           )}
         </div>
-      </main>
-    </div>
+      </div>
+    </AppShell>
   );
 }
